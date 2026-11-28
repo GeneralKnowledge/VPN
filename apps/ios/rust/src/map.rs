@@ -1,11 +1,8 @@
-//! Map pins that never sit on top of each other: places are projected onto
-//! the screen as Apple's Web Mercator map draws them, and any that would
-//! land within `PIN_SEPARATION_POINTS` of an earlier pin join it.
-//!
-//! Brought over from Soundscape's Radio Map in ixOS (`live_map_pins`),
-//! made generic over ids. It moves into the Forge framework once both apps
-//! have passed on the phone (ixOS: extract on a second use, after both are
-//! proven).
+//! Map pins that never sit on top of each other, for the server map: the
+//! grouping is ForgeMap's (`forge_map::group_pins`, ixOS
+//! docs/forge-map.md), which projects places onto the screen as Apple's Web
+//! Mercator map draws them and groups any within `PIN_SEPARATION_POINTS`.
+//! This file keeps the app's own records and its exported function.
 
 /// What part of the map is on screen once it stops moving: the centre, how
 /// many degrees of longitude the view spans, and its size in points.
@@ -16,6 +13,18 @@ pub struct PinArea {
     pub longitude_delta: f64,
     pub width: f64,
     pub height: f64,
+}
+
+impl From<PinArea> for forge_map::MapView {
+    fn from(area: PinArea) -> Self {
+        forge_map::MapView {
+            center_latitude: area.center_latitude,
+            center_longitude: area.center_longitude,
+            longitude_delta: area.longitude_delta,
+            width: area.width,
+            height: area.height,
+        }
+    }
 }
 
 /// Something to pin: its id and where it is (degrees, WGS 84).
@@ -35,80 +44,30 @@ pub struct PinGroup {
     pub ids: Vec<String>,
 }
 
-/// How far apart, in points, two pins' centres must be to be drawn apart.
-/// Pins are at most 34 points across, so pins this far apart never overlap.
-pub const PIN_SEPARATION_POINTS: f64 = 40.0;
-
-/// Web Mercator latitudes stop here (as Apple's and every web map's do).
-const MERCATOR_LIMIT: f64 = 85.051_128_78;
-
-fn mercator_y(latitude: f64) -> f64 {
-    let phi = latitude.clamp(-MERCATOR_LIMIT, MERCATOR_LIMIT).to_radians();
-    (std::f64::consts::FRAC_PI_4 + phi / 2.0).tan().ln()
-}
-
-fn usable(latitude: f64, longitude: f64) -> bool {
-    latitude.is_finite()
-        && longitude.is_finite()
-        && (-90.0..=90.0).contains(&latitude)
-        && (-180.0..=180.0).contains(&longitude)
-}
-
-/// Where (`latitude`, `longitude`) falls on screen, in points from the
-/// view's centre (x east, y south). Longitude wraps the short way round.
-pub fn screen_point(view: &PinArea, latitude: f64, longitude: f64) -> (f64, f64) {
-    let delta = if view.longitude_delta.is_finite() && view.longitude_delta > 0.0 {
-        view.longitude_delta.min(360.0)
-    } else {
-        360.0
-    };
-    // Points per radian, the same both ways: Mercator keeps shapes.
-    let scale = view.width.max(1.0) / delta.to_radians();
-    let across = (longitude - view.center_longitude + 180.0).rem_euclid(360.0) - 180.0;
-    let x = across.to_radians() * scale;
-    let y = (mercator_y(view.center_latitude) - mercator_y(latitude)) * scale;
-    (x, y)
-}
-
-/// Groups `places` (most important first, those on screen ahead of those
-/// off it) into pins for the map in `area`: each joins the first pin less than `PIN_SEPARATION_POINTS` from it on
-/// screen, or becomes a pin of its own. Points with impossible coordinates
-/// are left out. On a rotated, tilted or 3D globe view the flat projection
-/// is an approximation.
+/// Groups `places` (most important first) into pins for the map in `area`
+/// with ForgeMap: places on screen anchor pins before those off it, each
+/// joins the first pin less than `PIN_SEPARATION_POINTS` from it on screen,
+/// or becomes a pin of its own. Impossible coordinates are left out.
 #[uniffi::export]
 pub fn group_pins(area: PinArea, places: Vec<PinPlace>) -> Vec<PinGroup> {
-    // Places on screen go first (keeping their order), so one off screen
-    // never anchors, and so hides, the pin of one on screen.
-    let (half_w, half_h) = (area.width.max(1.0) / 2.0, area.height.max(1.0) / 2.0);
-    let mut placed: Vec<((f64, f64), PinPlace)> = places
+    forge_map::group_pins(&area.into(), places, |p| Some((p.latitude, p.longitude)))
         .into_iter()
-        .filter(|p| usable(p.latitude, p.longitude))
-        .map(|p| (screen_point(&area, p.latitude, p.longitude), p))
-        .collect();
-    placed.sort_by_key(|((x, y), _)| x.abs() > half_w || y.abs() > half_h);
-    let mut pins: Vec<((f64, f64), PinGroup)> = Vec::new();
-    for ((x, y), point) in placed {
-        match pins
-            .iter_mut()
-            .find(|((px, py), _)| (px - x).hypot(py - y) < PIN_SEPARATION_POINTS)
-        {
-            Some((_, pin)) => pin.ids.push(point.id),
-            None => pins.push((
-                (x, y),
-                PinGroup {
-                    latitude: point.latitude,
-                    longitude: point.longitude,
-                    ids: vec![point.id],
-                },
-            )),
-        }
-    }
-    pins.into_iter().map(|(_, pin)| pin).collect()
+        .map(|pin| PinGroup {
+            latitude: pin.latitude,
+            longitude: pin.longitude,
+            ids: pin.items.into_iter().map(|p| p.id).collect(),
+        })
+        .collect()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use forge_map::PIN_SEPARATION_POINTS;
+
+    fn screen_point(view: &PinArea, latitude: f64, longitude: f64) -> (f64, f64) {
+        forge_map::screen_point(&(*view).into(), latitude, longitude)
+    }
 
     fn points(places: &[(f64, f64)]) -> Vec<PinPlace> {
         places
