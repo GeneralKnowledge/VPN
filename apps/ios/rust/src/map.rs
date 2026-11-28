@@ -70,19 +70,24 @@ pub fn screen_point(view: &PinArea, latitude: f64, longitude: f64) -> (f64, f64)
     (x, y)
 }
 
-/// Groups `points` (most important first) into pins for the map in `view`:
-/// each joins the first pin less than `PIN_SEPARATION_POINTS` from it on
+/// Groups `places` (most important first, those on screen ahead of those
+/// off it) into pins for the map in `area`: each joins the first pin less than `PIN_SEPARATION_POINTS` from it on
 /// screen, or becomes a pin of its own. Points with impossible coordinates
 /// are left out. On a rotated, tilted or 3D globe view the flat projection
 /// is an approximation.
 #[uniffi::export]
 pub fn group_pins(area: PinArea, places: Vec<PinPlace>) -> Vec<PinGroup> {
+    // Places on screen go first (keeping their order), so one off screen
+    // never anchors, and so hides, the pin of one on screen.
+    let (half_w, half_h) = (area.width.max(1.0) / 2.0, area.height.max(1.0) / 2.0);
+    let mut placed: Vec<((f64, f64), PinPlace)> = places
+        .into_iter()
+        .filter(|p| usable(p.latitude, p.longitude))
+        .map(|p| (screen_point(&area, p.latitude, p.longitude), p))
+        .collect();
+    placed.sort_by_key(|((x, y), _)| x.abs() > half_w || y.abs() > half_h);
     let mut pins: Vec<((f64, f64), PinGroup)> = Vec::new();
-    for point in places {
-        if !usable(point.latitude, point.longitude) {
-            continue;
-        }
-        let (x, y) = screen_point(&area, point.latitude, point.longitude);
+    for ((x, y), point) in placed {
         match pins
             .iter_mut()
             .find(|((px, py), _)| (px - x).hypot(py - y) < PIN_SEPARATION_POINTS)
@@ -186,6 +191,20 @@ mod tests {
             points(&[(-17.0, 179.99), (-17.0, -179.99)]),
         );
         assert_eq!(sizes(&pins), vec![2]);
+    }
+
+    #[test]
+    fn a_place_off_screen_never_anchors_the_pin_of_one_on_screen() {
+        // A degree is 400 points across: -0.55 is 20 points off the left
+        // edge, -0.46 is 16 points inside it, 36 points apart.
+        let pins = map_pins_for(view((0.0, 0.0), 1.0), &[(0.0, -0.55), (0.0, -0.46)]);
+        assert_eq!(sizes(&pins), vec![2]);
+        assert_eq!(pins[0].ids, ["p1", "p0"]);
+        assert_eq!(pins[0].longitude, -0.46);
+    }
+
+    fn map_pins_for(area: PinArea, places: &[(f64, f64)]) -> Vec<PinGroup> {
+        group_pins(area, points(places))
     }
 
     #[test]
