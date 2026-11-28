@@ -24,6 +24,8 @@ use forge_storage::{JsonFile, StorageError};
 use serde::{Deserialize, Serialize};
 
 mod api;
+mod map;
+pub use map::{group_pins, PinArea, PinGroup, PinPlace};
 mod esim;
 mod travel;
 mod travel_search;
@@ -88,12 +90,17 @@ pub struct Connection {
 }
 
 /// A server location the customer can pick.
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
 pub struct Location {
     pub id: String,
     /// "City, Country".
     pub name: String,
     pub country_code: String,
+    /// Where the server map puts it (the city's centre, or the country's
+    /// capital); `None` when the server doesn't know, and then it is only
+    /// in the list.
+    pub latitude: Option<f64>,
+    pub longitude: Option<f64>,
 }
 
 /// A config ready to hand to the WireGuard app. It holds the device's
@@ -106,7 +113,7 @@ pub struct WireguardConfig {
 }
 
 /// Everything the screens show.
-#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq, Default)]
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Default)]
 pub struct Home {
     /// `None` when signed out.
     pub account: Option<Account>,
@@ -565,10 +572,18 @@ impl AppCore {
                 let locations: Vec<ApiLocation> = state.signed_in(|api| api.locations())?;
                 let mut locations: Vec<Location> = locations
                     .into_iter()
-                    .map(|l| Location {
-                        name: place(&l.city, &l.country),
-                        id: l.id,
-                        country_code: l.country_code,
+                    .map(|l| {
+                        // Both or neither, and only real places.
+                        let at = l.latitude.zip(l.longitude).filter(|(lat, lon)| {
+                            (-90.0..=90.0).contains(lat) && (-180.0..=180.0).contains(lon)
+                        });
+                        Location {
+                            name: place(&l.city, &l.country),
+                            id: l.id,
+                            country_code: l.country_code,
+                            latitude: at.map(|(lat, _)| lat),
+                            longitude: at.map(|(_, lon)| lon),
+                        }
                     })
                     .collect();
                 locations.sort_by(|a, b| a.name.cmp(&b.name));

@@ -296,6 +296,12 @@ private struct LocationPicker: View {
                     Text("Shown in your device list, so you can tell your devices apart.")
                 }
                 Section("Location") {
+                    NavigationLink {
+                        ServerMapScreen(model: model, add: add, canAdd: canAdd)
+                    } label: {
+                        Label("Pick on the Map", systemImage: "map")
+                    }
+                    .accessibilityIdentifier("picker.map")
                     if model.home.locations.isEmpty {
                         HStack {
                             Text(model.busy ? "Loading locations…" : "No locations available.")
@@ -308,7 +314,7 @@ private struct LocationPicker: View {
                     }
                     ForEach(model.home.locations, id: \.id) { location in
                         Button(location.name) { add(location) }
-                            .disabled(model.busy || deviceName.trimmingCharacters(in: .whitespaces).isEmpty)
+                            .disabled(!canAdd)
                             .accessibilityIdentifier("picker.location.\(location.id)")
                     }
                 }
@@ -323,6 +329,10 @@ private struct LocationPicker: View {
             }
             .task { await model.loadLocations() }
         }
+    }
+
+    private var canAdd: Bool {
+        !model.busy && !deviceName.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
     private func add(_ location: Location) {

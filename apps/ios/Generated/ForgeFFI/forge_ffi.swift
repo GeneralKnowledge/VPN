@@ -3307,16 +3307,30 @@ public struct Location: Equatable, Hashable {
      */
     public var name: String
     public var countryCode: String
+    /**
+     * Where the server map puts it (the city's centre, or the country's
+     * capital); `None` when the server doesn't know, and then it is only
+     * in the list.
+     */
+    public var latitude: Double?
+    public var longitude: Double?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(id: String, 
         /**
          * "City, Country".
-         */name: String, countryCode: String) {
+         */name: String, countryCode: String, 
+        /**
+         * Where the server map puts it (the city's centre, or the country's
+         * capital); `None` when the server doesn't know, and then it is only
+         * in the list.
+         */latitude: Double?, longitude: Double?) {
         self.id = id
         self.name = name
         self.countryCode = countryCode
+        self.latitude = latitude
+        self.longitude = longitude
     }
 
     
@@ -3337,7 +3351,9 @@ public struct FfiConverterTypeLocation: FfiConverterRustBuffer {
             try Location(
                 id: FfiConverterString.read(from: &buf), 
                 name: FfiConverterString.read(from: &buf), 
-                countryCode: FfiConverterString.read(from: &buf)
+                countryCode: FfiConverterString.read(from: &buf), 
+                latitude: FfiConverterOptionDouble.read(from: &buf), 
+                longitude: FfiConverterOptionDouble.read(from: &buf)
         )
     }
 
@@ -3345,6 +3361,8 @@ public struct FfiConverterTypeLocation: FfiConverterRustBuffer {
         FfiConverterString.write(value.id, into: &buf)
         FfiConverterString.write(value.name, into: &buf)
         FfiConverterString.write(value.countryCode, into: &buf)
+        FfiConverterOptionDouble.write(value.latitude, into: &buf)
+        FfiConverterOptionDouble.write(value.longitude, into: &buf)
     }
 }
 
@@ -3625,6 +3643,199 @@ public func FfiConverterTypePartnerLink_lift(_ buf: RustBuffer) throws -> Partne
 #endif
 public func FfiConverterTypePartnerLink_lower(_ value: PartnerLink) -> RustBuffer {
     return FfiConverterTypePartnerLink.lower(value)
+}
+
+
+/**
+ * What part of the map is on screen once it stops moving: the centre, how
+ * many degrees of longitude the view spans, and its size in points.
+ */
+public struct PinArea: Equatable, Hashable {
+    public var centerLatitude: Double
+    public var centerLongitude: Double
+    public var longitudeDelta: Double
+    public var width: Double
+    public var height: Double
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(centerLatitude: Double, centerLongitude: Double, longitudeDelta: Double, width: Double, height: Double) {
+        self.centerLatitude = centerLatitude
+        self.centerLongitude = centerLongitude
+        self.longitudeDelta = longitudeDelta
+        self.width = width
+        self.height = height
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PinArea: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePinArea: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PinArea {
+        return
+            try PinArea(
+                centerLatitude: FfiConverterDouble.read(from: &buf), 
+                centerLongitude: FfiConverterDouble.read(from: &buf), 
+                longitudeDelta: FfiConverterDouble.read(from: &buf), 
+                width: FfiConverterDouble.read(from: &buf), 
+                height: FfiConverterDouble.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PinArea, into buf: inout [UInt8]) {
+        FfiConverterDouble.write(value.centerLatitude, into: &buf)
+        FfiConverterDouble.write(value.centerLongitude, into: &buf)
+        FfiConverterDouble.write(value.longitudeDelta, into: &buf)
+        FfiConverterDouble.write(value.width, into: &buf)
+        FfiConverterDouble.write(value.height, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePinArea_lift(_ buf: RustBuffer) throws -> PinArea {
+    return try FfiConverterTypePinArea.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePinArea_lower(_ value: PinArea) -> RustBuffer {
+    return FfiConverterTypePinArea.lower(value)
+}
+
+
+/**
+ * One pin: drawn where its first point is, holding the ids of every point
+ * grouped into it, in the order given.
+ */
+public struct PinGroup: Equatable, Hashable {
+    public var latitude: Double
+    public var longitude: Double
+    public var ids: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(latitude: Double, longitude: Double, ids: [String]) {
+        self.latitude = latitude
+        self.longitude = longitude
+        self.ids = ids
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PinGroup: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePinGroup: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PinGroup {
+        return
+            try PinGroup(
+                latitude: FfiConverterDouble.read(from: &buf), 
+                longitude: FfiConverterDouble.read(from: &buf), 
+                ids: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PinGroup, into buf: inout [UInt8]) {
+        FfiConverterDouble.write(value.latitude, into: &buf)
+        FfiConverterDouble.write(value.longitude, into: &buf)
+        FfiConverterSequenceString.write(value.ids, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePinGroup_lift(_ buf: RustBuffer) throws -> PinGroup {
+    return try FfiConverterTypePinGroup.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePinGroup_lower(_ value: PinGroup) -> RustBuffer {
+    return FfiConverterTypePinGroup.lower(value)
+}
+
+
+/**
+ * Something to pin: its id and where it is (degrees, WGS 84).
+ */
+public struct PinPlace: Equatable, Hashable {
+    public var id: String
+    public var latitude: Double
+    public var longitude: Double
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, latitude: Double, longitude: Double) {
+        self.id = id
+        self.latitude = latitude
+        self.longitude = longitude
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PinPlace: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePinPlace: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PinPlace {
+        return
+            try PinPlace(
+                id: FfiConverterString.read(from: &buf), 
+                latitude: FfiConverterDouble.read(from: &buf), 
+                longitude: FfiConverterDouble.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PinPlace, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterDouble.write(value.latitude, into: &buf)
+        FfiConverterDouble.write(value.longitude, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePinPlace_lift(_ buf: RustBuffer) throws -> PinPlace {
+    return try FfiConverterTypePinPlace.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePinPlace_lower(_ value: PinPlace) -> RustBuffer {
+    return FfiConverterTypePinPlace.lower(value)
 }
 
 
@@ -5361,6 +5572,30 @@ fileprivate struct FfiConverterOptionUInt32: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionDouble: FfiConverterRustBuffer {
+    typealias SwiftType = Double?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterDouble.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterDouble.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionBool: FfiConverterRustBuffer {
     typealias SwiftType = Bool?
 
@@ -5904,6 +6139,56 @@ fileprivate struct FfiConverterSequenceTypePartnerLink: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypePinGroup: FfiConverterRustBuffer {
+    typealias SwiftType = [PinGroup]
+
+    public static func write(_ value: [PinGroup], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePinGroup.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PinGroup] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PinGroup]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePinGroup.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePinPlace: FfiConverterRustBuffer {
+    typealias SwiftType = [PinPlace]
+
+    public static func write(_ value: [PinPlace], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePinPlace.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PinPlace] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PinPlace]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePinPlace.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypePricePin: FfiConverterRustBuffer {
     typealias SwiftType = [PricePin]
 
@@ -6078,6 +6363,22 @@ public func esimCompatibility(modelIdentifier: String, supportsEmbeddedSim: Bool
     )
 })
 }
+/**
+ * Groups `points` (most important first) into pins for the map in `view`:
+ * each joins the first pin less than `PIN_SEPARATION_POINTS` from it on
+ * screen, or becomes a pin of its own. Points with impossible coordinates
+ * are left out. On a rotated, tilted or 3D globe view the flat projection
+ * is an approximation.
+ */
+public func groupPins(area: PinArea, places: [PinPlace]) -> [PinGroup]  {
+    return try!  FfiConverterSequenceTypePinGroup.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_northstar_vpn_core_fn_func_group_pins(
+        FfiConverterTypePinArea_lower(area),
+        FfiConverterSequenceTypePinPlace.lower(places),uniffiCallStatus
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -6098,6 +6399,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_northstar_vpn_core_checksum_func_esim_compatibility() != 6650) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_northstar_vpn_core_checksum_func_group_pins() != 64026) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_northstar_vpn_core_checksum_method_appcore_add_this_iphone() != 26853) {

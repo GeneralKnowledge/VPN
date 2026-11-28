@@ -55,13 +55,18 @@ pub struct ApiDevices {
     pub limit: u32,
 }
 
-#[derive(Deserialize, Debug, Clone, PartialEq, Eq)]
+#[derive(Deserialize, Debug, Clone, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ApiLocation {
     pub id: String,
     pub country: String,
     pub country_code: String,
     pub city: String,
+    /// Where the map puts it; absent from older servers and unknown places.
+    #[serde(default)]
+    pub latitude: Option<f64>,
+    #[serde(default)]
+    pub longitude: Option<f64>,
 }
 
 #[derive(Deserialize, Debug, Clone, PartialEq, Eq)]
