@@ -438,6 +438,11 @@ RustBuffer uniffi_northstar_vpn_core_fn_func_app_error_kind(RustBuffer error, Ru
 RustBuffer uniffi_northstar_vpn_core_fn_func_esim_compatibility(RustBuffer model_identifier, RustBuffer supports_embedded_sim, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_NORTHSTAR_VPN_CORE_FN_FUNC_GROUP_PINS
+#define UNIFFI_FFIDEF_UNIFFI_NORTHSTAR_VPN_CORE_FN_FUNC_GROUP_PINS
+RustBuffer uniffi_northstar_vpn_core_fn_func_group_pins(RustBuffer area, RustBuffer places, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_FFI_NORTHSTAR_VPN_CORE_RUSTBUFFER_ALLOC
 #define UNIFFI_FFIDEF_FFI_NORTHSTAR_VPN_CORE_RUSTBUFFER_ALLOC
 RustBuffer ffi_northstar_vpn_core_rustbuffer_alloc(uint64_t size, RustCallStatus *_Nonnull out_status
@@ -707,6 +712,12 @@ uint16_t uniffi_northstar_vpn_core_checksum_func_app_error_kind(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_NORTHSTAR_VPN_CORE_CHECKSUM_FUNC_ESIM_COMPATIBILITY
 #define UNIFFI_FFIDEF_UNIFFI_NORTHSTAR_VPN_CORE_CHECKSUM_FUNC_ESIM_COMPATIBILITY
 uint16_t uniffi_northstar_vpn_core_checksum_func_esim_compatibility(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_NORTHSTAR_VPN_CORE_CHECKSUM_FUNC_GROUP_PINS
+#define UNIFFI_FFIDEF_UNIFFI_NORTHSTAR_VPN_CORE_CHECKSUM_FUNC_GROUP_PINS
+uint16_t uniffi_northstar_vpn_core_checksum_func_group_pins(void
     
 );
 #endif

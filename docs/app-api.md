@@ -39,7 +39,7 @@ These existing routes accept the bearer token as they are:
 
 | Call | Does |
 |---|---|
-| `GET /api/vpn/locations` | Server locations: `{ locations: [{ id, country, countryCode, city, ... }] }` |
+| `GET /api/vpn/locations` | Server locations: `{ locations: [{ id, country, countryCode, city, latitude?, longitude?, ... }] }`. `latitude`/`longitude` place it on the app's map: the city's centre, or the country's capital for a city we don't list; absent when neither is known |
 | `GET /api/vpn/connections` | This customer's saved connections |
 | `POST /api/vpn/connections` `{ name, locationId, protocol: "wireguard", platform: "ios" }` | Adds a connection and a device (checks the plan's device limit): `{ id }` |
 | `POST /api/vpn/config` `{ connectionId }` | The WireGuard config as a `.conf` file (`Cache-Control: no-store`) |

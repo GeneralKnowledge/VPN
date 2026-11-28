@@ -54,7 +54,10 @@ fn server() -> StaticClient {
             format!("{SERVER}/api/vpn/locations"),
             ok(serde_json::json!({ "locations": [
                 { "id": "loc_nyc", "country": "United States", "countryCode": "US", "city": "New York", "providerId": "9" },
-                { "id": "loc_ams", "country": "Netherlands", "countryCode": "NL", "city": "Amsterdam", "providerId": "3" }
+                { "id": "loc_ams", "country": "Netherlands", "countryCode": "NL", "city": "Amsterdam", "providerId": "3",
+                  "latitude": 52.37, "longitude": 4.9 },
+                { "id": "loc_bad", "country": "Nowhere", "countryCode": "ZZ", "city": "Lost", "providerId": "4",
+                  "latitude": 95.0, "longitude": 4.9 }
             ]})),
         )
         .route(Method::Post, format!("{SERVER}/api/vpn/connections"), ok(serde_json::json!({ "id": "conn_1" })))
@@ -187,7 +190,22 @@ fn adding_this_iphone_returns_its_config_for_wireguard() {
 
     let home = block_on(core.load_locations()).unwrap();
     let names: Vec<_> = home.locations.iter().map(|l| l.name.as_str()).collect();
-    assert_eq!(names, ["Amsterdam, Netherlands", "New York, United States"]);
+    assert_eq!(
+        names,
+        [
+            "Amsterdam, Netherlands",
+            "Lost, Nowhere",
+            "New York, United States"
+        ]
+    );
+    // Coordinates come through for the map; an impossible place or none
+    // leaves a location on the list only.
+    let at: Vec<_> = home
+        .locations
+        .iter()
+        .map(|l| (l.latitude, l.longitude))
+        .collect();
+    assert_eq!(at, [(Some(52.37), Some(4.9)), (None, None), (None, None)]);
 
     let config = block_on(core.add_this_iphone("loc_ams".into(), " My iPhone ".into())).unwrap();
     assert!(config.contents.starts_with("[Interface]"));

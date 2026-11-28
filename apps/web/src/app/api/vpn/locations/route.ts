@@ -1,4 +1,5 @@
 import { vpnLocations } from "@northstar/db";
+import { placeOf } from "@northstar/vpn-provider";
 import { requireUser } from "@/lib/auth";
 import { handle } from "@/lib/http";
 import { getDb, getEnv, getVpnProvider } from "@/lib/providers";
@@ -44,6 +45,9 @@ export async function GET() {
           protocolSupport: JSON.parse(l.protocolSupportJson) as string[],
           latency: l.latency,
           load: l.load,
+          // Where the app's server map puts it (the city, or the country's
+          // capital); absent when unknown.
+          ...placeOf(l.countryCode, l.city),
         })),
     });
   });

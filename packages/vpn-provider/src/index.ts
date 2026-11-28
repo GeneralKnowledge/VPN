@@ -26,5 +26,6 @@ export {
 
 export * from "./types";
 export { MockVPNProvider, MOCK_LOCATIONS } from "./mock";
+export { placeOf, type Place } from "./places";
 export { VPNResellersProvider } from "./vpnresellers";
 export type { VPNResellersConfig } from "./vpnresellers";

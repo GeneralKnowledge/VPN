@@ -37,12 +37,14 @@ The server address is typed on the sign-in screen and must be `https`. The API i
 | `rust/src/api.rs` | The VPN service's JSON API over Forge's HTTP client |
 | `rust/src/travel.rs` | Travel: destinations, eSIM plans at a destination, saved trips, and the checks on a trip before it is sent |
 | `rust/src/esim.rs` | eSIM: packages and countries, buying, orders and their install details (in memory only), and the "Will this phone work?" rules |
+| `rust/src/map.rs` | Map pins that never overlap: places projected as the map draws them and grouped within 40 points (from Soundscape's Radio Map in ixOS; moves into the Forge framework once both pass on the phone) |
 | `rust/src/tests.rs` | Tests against a fake server |
 | `Sources/AppHost/AppModel.swift` | The view model: calls Rust, holds what the screens show, writes the config file for the share sheet and deletes it after |
 | `Sources/AppHost/ContentView.swift` | Sign-in, home and location picker screens |
 | `Sources/AppHost/TravelViews.swift` | The Explore, destination, save-a-trip and Trips screens |
 | `Sources/AppHost/TravelSearchViews.swift` | Search forms, estimated results and the price map (MapKit) |
 | `Sources/AppHost/EsimViews.swift` | The eSIM tab: compatibility check, countries, a country's plans, and one eSIM with its install button and QR code |
+| `Sources/AppHost/ServerMapViews.swift` | The server map (MapKit): VPN locations by flag, grouped pins list their locations, Add Here adds this iPhone |
 | `Sources/AppHost/ShareConfigSheet.swift` | The share sheet that hands the config to WireGuard |
 | `Sources/AppHost/AppHost.swift` | Opens the Rust core once per process and installs the Keychain |
 | `Generated/` | Swift bindings generated from `rust/`. Don't edit; `forge bindings generate --project apps/ios` rewrites them |
