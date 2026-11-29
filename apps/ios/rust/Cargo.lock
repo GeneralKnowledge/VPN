@@ -266,7 +266,7 @@ dependencies = [
 [[package]]
 name = "forge-map"
 version = "0.1.0"
-source = "git+https://github.com/GeneralKnowledge/ixOS?rev=cc6db3c2be86c049b4a35b03e9d9530041eb8daf#cc6db3c2be86c049b4a35b03e9d9530041eb8daf"
+source = "git+https://github.com/GeneralKnowledge/ixOS?rev=89b7e2d333db225834fa87648f3e3856e58b6096#89b7e2d333db225834fa87648f3e3856e58b6096"
 
 [[package]]
 name = "forge-native"

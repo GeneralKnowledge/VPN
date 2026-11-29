@@ -34,7 +34,7 @@ forge-net = { git = "https://github.com/GeneralKnowledge/ixOS", rev = "3b15315c0
 forge-native = { git = "https://github.com/GeneralKnowledge/ixOS", rev = "3b15315c01ac125faed5554dbf5a7fdad5ff6f3e" }
 # Map pins that never overlap (the server map). Pinned on its own: it has no
 # dependencies, so it needs no other Forge crate at its revision.
-forge-map = { git = "https://github.com/GeneralKnowledge/ixOS", rev = "cc6db3c2be86c049b4a35b03e9d9530041eb8daf" }
+forge-map = { git = "https://github.com/GeneralKnowledge/ixOS", rev = "89b7e2d333db225834fa87648f3e3856e58b6096" }
 # Must match the uniffi-bindgen Forge generates bindings with.
 uniffi = "=0.32.2"
 serde = { version = "1.0", features = ["derive"] }
