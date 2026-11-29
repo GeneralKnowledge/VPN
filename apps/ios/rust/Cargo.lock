@@ -19,6 +19,7 @@ name = "app-core"
 version = "0.1.0"
 dependencies = [
  "forge-app",
+ "forge-map",
  "forge-native",
  "forge-net",
  "forge-runtime",
@@ -261,6 +262,11 @@ dependencies = [
  "serde",
  "uniffi",
 ]
+
+[[package]]
+name = "forge-map"
+version = "0.1.0"
+source = "git+https://github.com/GeneralKnowledge/ixOS?rev=89b7e2d333db225834fa87648f3e3856e58b6096#89b7e2d333db225834fa87648f3e3856e58b6096"
 
 [[package]]
 name = "forge-native"

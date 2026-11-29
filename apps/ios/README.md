@@ -37,7 +37,7 @@ The server address is typed on the sign-in screen and must be `https`. The API i
 | `rust/src/api.rs` | The VPN service's JSON API over Forge's HTTP client |
 | `rust/src/travel.rs` | Travel: destinations, eSIM plans at a destination, saved trips, and the checks on a trip before it is sent |
 | `rust/src/esim.rs` | eSIM: packages and countries, buying, orders and their install details (in memory only), and the "Will this phone work?" rules |
-| `rust/src/map.rs` | Map pins that never overlap: places projected as the map draws them and grouped within 40 points (from Soundscape's Radio Map in ixOS; moves into the Forge framework once both pass on the phone) |
+| `rust/src/map.rs` | The server map's pins: the app's records around ForgeMap's `group_pins` (ixOS `crates/forge-map`), which groups places within 40 points on screen so pins never overlap |
 | `rust/src/tests.rs` | Tests against a fake server |
 | `Sources/AppHost/AppModel.swift` | The view model: calls Rust, holds what the screens show, writes the config file for the share sheet and deletes it after |
 | `Sources/AppHost/ContentView.swift` | Sign-in, home and location picker screens |

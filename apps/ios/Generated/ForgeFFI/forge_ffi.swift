@@ -6525,11 +6525,10 @@ public func esimCompatibility(modelIdentifier: String, supportsEmbeddedSim: Bool
 })
 }
 /**
- * Groups `places` (most important first, those on screen ahead of those
- * off it) into pins for the map in `area`: each joins the first pin less than `PIN_SEPARATION_POINTS` from it on
- * screen, or becomes a pin of its own. Points with impossible coordinates
- * are left out. On a rotated, tilted or 3D globe view the flat projection
- * is an approximation.
+ * Groups `places` (most important first) into pins for the map in `area`
+ * with ForgeMap: places on screen anchor pins before those off it, each
+ * joins the first pin less than `PIN_SEPARATION_POINTS` from it on screen,
+ * or becomes a pin of its own. Impossible coordinates are left out.
  */
 public func groupPins(area: PinArea, places: [PinPlace]) -> [PinGroup]  {
     return try!  FfiConverterSequenceTypePinGroup.lift(try! rustCall() {
@@ -6562,7 +6561,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_northstar_vpn_core_checksum_func_esim_compatibility() != 6650) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_northstar_vpn_core_checksum_func_group_pins() != 30136) {
+    if (uniffi_northstar_vpn_core_checksum_func_group_pins() != 30944) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_northstar_vpn_core_checksum_method_appcore_add_this_iphone() != 26853) {
